@@ -92,7 +92,7 @@
   <header class="sticky top-0 z-30 bg-[#fcfaf7]/95 dark:bg-stone-950/95 backdrop-blur border-b border-stone-200 dark:border-stone-800 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
     <div class="flex items-center space-x-2 sm:space-x-3">
       <img src="_assets/img/cross.png" alt="Cross" class="w-7 h-7 object-contain drop-shadow-xs" onerror="this.style.display='none'" />
-      
+
       <!-- Prayer vs Bible Toggle -->
       <div class="flex bg-stone-200/80 dark:bg-stone-800 p-0.5 rounded-xl text-xs font-bold">
         <button id="mode-prayer-btn" onclick="switchMode('prayer')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 shadow-sm transition-all">
@@ -119,6 +119,24 @@
       </button>
     </div>
   </header>
+
+  <!-- ==================== HOLIDAY / FAST ALERT POP-UP ==================== -->
+  <div id="holiday-alert-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-white dark:bg-stone-900 border-2 border-amber-500/80 dark:border-amber-600 rounded-2xl p-4 shadow-2xl transition-all">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span id="alert-icon" class="text-xl leading-none mt-0.5">🔔</span>
+        <div>
+          <p id="alert-badge" class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400"></p>
+          <p id="alert-title" class="text-sm font-bold text-stone-900 dark:text-stone-100 mt-0.5"></p>
+          <p id="alert-subtitle" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5"></p>
+          <button id="alert-view-btn" class="mt-2 px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all">
+            ዝርዝር ይመልከቱ (View)
+          </button>
+        </div>
+      </div>
+      <button onclick="dismissHolidayAlert()" class="w-7 h-7 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 font-bold text-xs flex items-center justify-center shrink-0">✕</button>
+    </div>
+  </div>
 
   <!-- ==================== PRAYER NAVIGATION ==================== -->
   <div id="prayer-nav-wrapper">
@@ -180,7 +198,7 @@
   <!-- ==================== CALENDAR MODAL ==================== -->
   <div id="calendar-modal" class="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-4 max-h-[92vh] overflow-y-auto no-scrollbar">
-      
+
       <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
         <div class="flex items-center gap-2">
@@ -188,45 +206,79 @@
           <h2 class="text-base font-bold text-stone-900 dark:text-stone-100">የኢትዮጵያ ቀን መቁጠሪያ</h2>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="resetCalendarToToday()" class="px-2.5 py-1 rounded-xl bg-amber-100/80 dark:bg-stone-800 text-amber-900 dark:text-amber-300 text-xs font-bold hover:bg-amber-200 dark:hover:bg-stone-700 transition-all" title="ወደ ዛሬ ቀን ተመለስ">
+          <button onclick="resetCalendarToToday()" class="px-2.5 py-1 rounded-xl bg-amber-100/80 dark:bg-stone-800 text-amber-900 dark:text-amber-300 text-xs font-bold hover:bg-amber-200 dark:hover:bg-stone-700 transition-all">
             ዛሬ (Today)
           </button>
           <button onclick="toggleCalendarModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-bold flex items-center justify-center hover:bg-stone-200 dark:hover:bg-stone-700 transition-all">✕</button>
         </div>
       </div>
 
-      <!-- Selected Date Card -->
-      <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 flex items-center justify-between">
-        <div>
-          <span id="modal-card-label" class="text-xs uppercase tracking-wider font-semibold text-amber-800 dark:text-amber-400">የተመረጠው ዕለት</span>
-          <p id="modal-eth-date-large" class="text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">መስከረም 18, 2019</p>
-          <p id="modal-greg-date" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">September 28, 2026</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-amber-700 text-white flex flex-col items-center justify-center font-bold shadow-sm">
-          <span id="modal-eth-day-badge" class="text-lg leading-none">18</span>
-          <span class="text-[9px] uppercase tracking-wider font-normal">ቀን</span>
-        </div>
+      <!-- View Switcher: Calendar Grid vs 2019 Holidays List -->
+      <div class="flex bg-stone-200/80 dark:bg-stone-800 p-1 rounded-2xl text-xs font-bold">
+        <button id="cal-tab-grid" onclick="switchCalendarTab('grid')" class="flex-1 py-2 rounded-xl bg-amber-700 text-white shadow-sm transition-all">
+          ዘመን መቁጠሪያ
+        </button>
+        <button id="cal-tab-holidays" onclick="switchCalendarTab('holidays')" class="flex-1 py-2 rounded-xl text-stone-600 dark:text-stone-300 transition-all">
+          የ2019 ዓ.ም በዓላት
+        </button>
       </div>
 
-      <!-- Daily Liturgical Saint -->
-      <div class="p-3.5 rounded-2xl bg-stone-100 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700/60 text-xs">
-        <span class="font-bold text-amber-800 dark:text-amber-400 block mb-1">የዕለቱ መታሰቢያ (Daily Commemoration)</span>
-        <p id="modal-eth-saint" class="text-stone-700 dark:text-stone-300 leading-relaxed font-semibold">ቅዱስ ፊልጶስ፤ ኤዎስጣቴዎስ ሰማዕት።</p>
-      </div>
-
-      <!-- Month Navigation -->
-      <div>
-        <div class="flex justify-between items-center mb-2.5 px-1">
-          <div class="flex items-center gap-1.5">
-            <button onclick="prevCalMonth()" class="w-7 h-7 rounded-lg bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-bold flex items-center justify-center hover:bg-stone-300 dark:hover:bg-stone-700 text-sm active:scale-95 transition-all">‹</button>
-            <span id="calendar-grid-title" class="text-sm font-bold text-stone-900 dark:text-stone-100 px-1">መስከረም 2019</span>
-            <button onclick="nextCalMonth()" class="w-7 h-7 rounded-lg bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-bold flex items-center justify-center hover:bg-stone-300 dark:hover:bg-stone-700 text-sm active:scale-95 transition-all">›</button>
+      <!-- TAB 1: CALENDAR GRID -->
+      <div id="cal-panel-grid" class="space-y-4">
+        <!-- Selected Date Card -->
+        <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 flex items-center justify-between">
+          <div>
+            <span id="modal-card-label" class="text-xs uppercase tracking-wider font-semibold text-amber-800 dark:text-amber-400">የተመረጠው ዕለት</span>
+            <p id="modal-eth-weekday" class="text-xs font-bold text-amber-900 dark:text-amber-300 mt-0.5"></p>
+            <p id="modal-eth-date-large" class="text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">መስከረም 18, 2019</p>
+            <p id="modal-greg-date" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">September 28, 2026</p>
           </div>
-          <span id="calendar-month-days-count" class="text-[11px] font-semibold text-stone-400">1 - 30 ቀናት</span>
+          <div class="w-12 h-12 rounded-2xl bg-amber-700 text-white flex flex-col items-center justify-center font-bold shadow-sm shrink-0">
+            <span id="modal-eth-day-badge" class="text-lg leading-none">18</span>
+            <span class="text-[9px] uppercase tracking-wider font-normal">ቀን</span>
+          </div>
         </div>
 
-        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold"></div>
+        <!-- Daily Liturgical Saint -->
+        <div class="p-3.5 rounded-2xl bg-stone-100 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700/60 text-xs">
+          <span class="font-bold text-amber-800 dark:text-amber-400 block mb-1">የዕለቱ መታሰቢያ (Daily Commemoration)</span>
+          <p id="modal-eth-saint" class="text-stone-700 dark:text-stone-300 leading-relaxed font-semibold"></p>
+        </div>
+
+        <!-- Major Holiday Card (Auto-shown if selected day is a 2019 Holiday/Fast) -->
+        <div id="modal-holiday-box" class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 overflow-hidden">
+          <button type="button" onclick="toggleHolidayReadings()" class="w-full p-3.5 flex items-center justify-between text-left">
+            <div>
+              <span id="modal-holiday-type" class="text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 block"></span>
+              <span id="modal-holiday-name" class="text-sm font-bold text-stone-900 dark:text-stone-100"></span>
+            </div>
+            <span id="modal-holiday-chevron" class="text-xs font-bold text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg bg-white/70 dark:bg-stone-900/60">ዝርዝር ▾</span>
+          </button>
+          <div id="modal-holiday-details" class="hidden px-3.5 pb-3.5 pt-2 border-t border-rose-200/70 dark:border-rose-900/50 text-xs space-y-2.5 text-stone-800 dark:text-stone-200 leading-relaxed"></div>
+        </div>
+
+        <!-- Month Navigation -->
+        <div>
+          <div class="flex justify-between items-center mb-2.5 px-1">
+            <div class="flex items-center gap-1.5">
+              <button onclick="prevCalMonth()" class="w-7 h-7 rounded-lg bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-bold flex items-center justify-center hover:bg-stone-300 dark:hover:bg-stone-700 text-sm active:scale-95 transition-all">‹</button>
+              <span id="calendar-grid-title" class="text-sm font-bold text-stone-900 dark:text-stone-100 px-1">መስከረም 2019</span>
+              <button onclick="nextCalMonth()" class="w-7 h-7 rounded-lg bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-bold flex items-center justify-center hover:bg-stone-300 dark:hover:bg-stone-700 text-sm active:scale-95 transition-all">›</button>
+            </div>
+            <span id="calendar-month-days-count" class="text-[11px] font-semibold text-stone-400">1 - 30 ቀናት</span>
+          </div>
+
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-stone-500 dark:text-stone-400 mb-1.5">
+            <span>እሑድ</span><span>ሰኞ</span><span>ማክ</span><span>ረቡዕ</span><span>ሐሙስ</span><span>ዐርብ</span><span>ቅዳሜ</span>
+          </div>
+
+          <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold"></div>
+        </div>
       </div>
+
+      <!-- TAB 2: ALL 2019 E.C. HOLIDAYS LIST -->
+      <div id="cal-panel-holidays" class="hidden space-y-2.5"></div>
     </div>
   </div>
 
@@ -234,7 +286,7 @@
   <div id="qr-modal" class="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl relative text-center space-y-4">
       <button onclick="toggleQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-bold flex items-center justify-center hover:bg-stone-200 dark:hover:bg-stone-700 transition-all">✕</button>
-      
+
       <div>
         <h3 class="text-base font-bold text-stone-900 dark:text-stone-100">መተግበሪያውን በስልክዎ ይክፈቱ</h3>
         <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">የስልክዎን ካሜራ በመጠቀም QR ኮዱን ስካን ያድርጉ</p>
@@ -258,7 +310,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="py-6 px-4 border-t border-stone-200 dark:border-stone-800 bg-stone-100/70 dark:bg-stone-900/60 mt-auto">
     <div class="max-w-2xl mx-auto flex flex-col items-center gap-4 text-center">
-      
+
       <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
         <button onclick="shareApp()" class="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 active:scale-95 shadow-2xs transition-all">
           <span>📤</span>
@@ -285,8 +337,7 @@
       </div>
 
       <p class="text-xs text-stone-400 dark:text-stone-600 mt-1">
-        በሰላመ እግዚአብሔር ይደልወነ ይእዜኒ ወዘልፈኒ ለዓለመ ዓለም አሜን። ቢተው
-        ሸዋታጠቅ Palo Alto, California, USA. 
+        በሰላመ እግዚአብሔር ይደልወነ ይእዜኒ ወዘልፈኒ ለዓለመ ዓለም አሜን። በመላው አለም ለሚገኙ ክርስቲያኖች ፤ ይህ የዘወትር ጸሎት ፤ ውዳሴ ማርያም ፤ ሙሉ መስሃፍ ቅዱስ ከነ ድምጹ እና የኢትዮጵያ ቀን መቁጠሪያ መተግበሪያ። 2026 በቢተው ሽዋታጠቅ በ Palo Alto ከተማ, በካሊፎርኒያ ጠቅላይ ግዛት ተዘጋጀ።
       </p>
     </div>
   </footer>
@@ -617,6 +668,16 @@
       "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜን"
     ];
 
+    const ETH_WEEKDAYS = [
+      { am: "እሑድ", en: "Sunday" },
+      { am: "ሰኞ", en: "Monday" },
+      { am: "ማክሰኞ", en: "Tuesday" },
+      { am: "ረቡዕ", en: "Wednesday" },
+      { am: "ሐሙስ", en: "Thursday" },
+      { am: "ዐርብ", en: "Friday" },
+      { am: "ቅዳሜ", en: "Saturday" }
+    ];
+
     const ETH_DAILY_COMMEMORATIONS = {
       1: "ርእሰ ዐውደ ዓመት (ቅዱስ ዮሐንስ መጥምቅ)፤ ቅዱስ ራጉኤል።",
       2: "ቅዱስ ዮሐንስ መጥምቅ፤ አባ ጓጉዋ።",
@@ -649,6 +710,194 @@
       29: "በዓለ ወልድ (እግዚአብሔር አብ፤ ልደተ ክርስቶስ)።",
       30: "ቅዱስ ማርቆስ ወንጌላዊ፤ መጥምቀ መለኮት ዮሐንስ።"
     };
+
+    const ETH_HOLIDAYS_2019 = [
+      {
+        year: 2019, month: 1, day: 1, type: "holiday", name: "ዘመን መለወጫ", greg: "Sep 11, 2026",
+        misbak: "አድኅነኒ እምእለ ሮዱኒ እስመ ይኄይሉኒ፡፡ ወአውጽኣ እምቅሕ ለነፍስየ፡፡ ከመ እግነይ ለስምከ እግዚኦ፡፡ (መዝ 142:6-7)",
+        qidase: "ዮሐንስ ወልደ ነጎድጓድ",
+        epistles: "2ኛ ቆሮንቶስ 6፡1-11 | ያዕቆብ 5:8-13 | የሐዋርያት ሥራ 5፡12-17",
+        gospel: "ማቴዎስ 11፡1-20"
+      },
+      {
+        year: 2019, month: 1, day: 17, type: "holiday", name: "መስቀል", greg: "Sep 27, 2026",
+        misbak: "ኢትመጥወኒ ለነፍስ እለ ይሣቅዩኒ፧ እስመ ቆሙ ላእሌየ ሰምዕተ ዐመዓ፡፡ ወሐሰወት ርእሳ ዐመፃ፡፡ (መዝ 27:12-13)",
+        qidase: "ቅዳሴ ዮሐንስ አፈወርቅ",
+        epistles: "1ኛ ጢሞቴዎስ 5፡9-16 | ያዕቆብ 3፡11 | የሐዋርያት ሥራ 5፡26-33",
+        gospel: "ዮሐንስ 19፡25-28"
+      },
+      {
+        year: 2019, month: 4, day: 29, type: "holiday", name: "ልደተ ክርስቶስ (ገና)", greg: "Jan 7, 2027",
+        misbak: "የሐዩ ወይሁብዎ እምወርቀ ዓረብ፡፡ ወዘልፈ ይጼልዩ በእንቲሁ፡፡ ወኩሎ አሚረ ይድኅርዎ፡፡ (መዝ 72:15-16)",
+        qidase: "ቅዳሴ ጎርጎርዮስ ካልእ",
+        epistles: "ገላትያ 4፡1-12 | 1ኛ ዮሐንስ 4:9 | የሐዋርያት ሥራ 13፡16-22",
+        gospel: "ሉቃስ 2፡1-22"
+      },
+      {
+        year: 2019, month: 5, day: 11, type: "holiday", name: "ጥምቀት", greg: "Jan 19, 2027",
+        misbak: "ርእዩከ ማያት እግዚኦ፡፡ ርእዩከ ማያት ወፈርሁ፡፡ ደንገፁ ቀላያተ ማያት ወደምፀ ማያቲሆሙ፡፡ (መዝ 77:16-17)",
+        qidase: "ቅዳሴ ዲዮስቆሮስ",
+        epistles: "ቲቶ 3:4-8 | 1ኛ ዮሐንስ 5፡5-13 | የሐዋርያት ሥራ 10፡34-39",
+        gospel: "ሉቃስ 3፡21-38"
+      },
+      {
+        year: 2019, month: 6, day: 15, type: "fast", name: "ነነዌ", greg: "Feb 22, 2027",
+        misbak: "ትሴብሖ ኢየሩሳሌም ለእግዚአብሔር ወሰብሒዮ ለአምላክኪ ጽዮን እስመ አጽንዐ መናስግተ ኆኃትኪ (መዝ 147:1-2)",
+        qidase: "ቅዳሴ ፫ቱ ምዕት",
+        epistles: "1ኛ ተሰሎንቄ 5:4-28 | 2ኛ ጴጥሮስ 1፡19-21 | የሐዋርያት ሥራ 3፡17-26",
+        gospel: "ማቴዎስ 21፡1-7"
+      },
+      {
+        year: 2019, month: 6, day: 29, type: "fast", name: "ዓቢይ ጾም", greg: "Mar 8, 2027",
+        misbak: "እግዚአብሔር ይቤለኒ ወልድየ አንተ፡፡ ወአነ ዮም ወለድኩከ፡፡ ሰአል እምኔየ እሁበከ አህዛበ ለርስትከ፡፡ (መዝ 2:7-8)",
+        qidase: "ቅዳሴ እግዚእ",
+        epistles: "ሮሜ 8፡3-12 | 1ኛ ዮሐንስ 4፡7-18 | የሐዋርያት ሥራ 9፡20-32",
+        gospel: "ሉቃስ 2:1-21"
+      },
+      {
+        year: 2019, month: 7, day: 26, type: "holiday", name: "ደብረ ዘይት", greg: "Apr 4, 2027",
+        misbak: "ታሐፅበኒ እምበረድ እጸዐዱ፡፡ ታሰምዐኒ ትፍሥሕተ ወሐሤተ፡፡ ወይትፌሥሑ አዕፅምተ ጻድቃን፡፡ (መዝ 51:7-8)",
+        qidase: "ቅዳሴ ኤጲፋንዮስ",
+        epistles: "1ኛ ቆሮንቶስ 11፡20-30 | 1ኛ ዮሐንስ 3፡18-24 | የሐዋርያት ሥራ 4፡24-31",
+        gospel: "ማቴዎስ 26:14-31"
+      },
+      {
+        year: 2019, month: 8, day: 17, type: "holiday", name: "ሆሣዕና", greg: "Apr 25, 2027",
+        misbak: "ሊተሰ ተሊወ እግዚአብሔር ይኄይሰኒ፡፡ ወትውክልትየኒ ላዕለ እግዚአብሔር፡፡ ከመ እንግር ኩሎ ስብሐቲሁ፡፡ (መዝ 73:20-21)",
+        qidase: "ቅዳሴ ሐዋርያት",
+        epistles: "1ኛ ቆሮንቶስ 12፡1-12 | ያዕቆብ 1፡1-17 | የሐዋርያት ሥራ 12፡1-12",
+        gospel: "ማርቆስ 1፡19-23"
+      },
+      {
+        year: 2019, month: 8, day: 22, type: "holiday", name: "ስቅለት", greg: "Apr 30, 2027",
+        misbak: "ካህናቲከ ይለብሱ ጽድቀ፡፡ ወጸድቃኒከ ትፍሥሕተ ይትፌሥሑ፡፡ በእንተ ዳዊት ገብርከ፡፡ (መዝ 132:9-10)",
+        qidase: "ቅዳሴ ፫ቱ ምዕት",
+        epistles: "1ኛ ጢሞቴዎስ 1፡1-12 | 1ኛ ዮሐንስ 2:22 | የሐዋርያት ሥራ 12፡12-18",
+        gospel: "ማቴዎስ 18:15-21"
+      },
+      {
+        year: 2019, month: 8, day: 24, type: "holiday", name: "ትንሳኤ (የዓቢይ ጾም መጨረሻ)", greg: "May 2, 2027",
+        misbak: "ወወሀብኮሙ ትእምርተ ለእለ ይፈርሁከ፡፡ ከመ ያምስጡ እምገጸ ቅሥት፡፡ ወይድኀኑ ፍቁራኒከ፡፡ (መዝ 60:4-5)",
+        qidase: "ቅዳሴ ባስልዮስ",
+        epistles: "ዕብራውያን 12፡1-12 | 2ኛ ጴጥሮስ 3፡16 | የሐዋርያት ሥራ 16፡27",
+        gospel: "ማርቆስ 21፡28-33"
+      },
+      {
+        year: 2019, month: 9, day: 18, type: "holiday", name: "ርክበ ካህናት", greg: "May 26, 2027",
+        misbak: "መንፈቀ ሌሊት እተነሣእ፡፡ ከመ እግነይ ለከ በእንተ ኩነኔ ጽድቅከ፡፡ (መዝ 119:62-63)",
+        qidase: "ቅዳሴ ፫ቱ ምዕት",
+        epistles: "2ኛ ቆሮንቶስ 11፡1-16 | 1ኛ ጴጥሮስ 5:6-12 | የሐዋርያት ሥራ 10:44-48",
+        gospel: "ማቴዎስ 16:23-28"
+      },
+      {
+        year: 2019, month: 10, day: 3, type: "holiday", name: "ዕርገት", greg: "Jun 10, 2027",
+        misbak: "አርኅዉ ሊተ አናቅጸ ጽድቅ፡፡ እባዕ ውስቴቶን ወእግነይ ለእግዚአብሔር፡፡ (መዝ 118:19-20)",
+        qidase: "ቅዳሴ ፫ቱ ምዕት",
+        epistles: "ቲቶ 2፡1-4 | 1ኛ ጴጥሮስ 3፡1-7 | የሐዋርያት ሥራ 20፡16-25",
+        gospel: "ሉቃስ 7:37"
+      },
+      {
+        year: 2019, month: 10, day: 13, type: "holiday", name: "ጰራቅሊጦስ", greg: "Jun 20, 2027",
+        misbak: "ይትሌቃሕ ኃጥእ ወኢይፈዲ፡፡ ወጻድቅሰ ይምሕር ወይሁብ፡፡ (መዝ 37:21-22)",
+        qidase: "ቅዳሴ ኤጲፋንዮስ",
+        epistles: "1ኛ ጢሞቴዎስ 6፡7-20 | 1ኛ ጴጥሮስ 1፡13 | የሐዋርያት ሥራ 8፡20-26",
+        gospel: "ሉቃስ 18፡18-23"
+      },
+      {
+        year: 2019, month: 10, day: 14, type: "fast", name: "ጾመ ሐዋርያት", greg: "Jun 21, 2027",
+        misbak: "ወይርአዩ አህዛብ በቅድመ አዕይንቲነ፡፡ በቀለ ደሞሙ ለአግበርቲከ ዘተክዕወ፡፡ (መዝ 79:10-11)",
+        qidase: "ቅዳሴ ፫ቱ ምዕት",
+        epistles: "ዕብራውያን 12፡7-15 | 2ኛ ጴጥሮስ 2፡9-14 | የሐዋርያት ሥራ 27፡1-7",
+        gospel: "ሉቃስ 21፡12-14"
+      },
+      {
+        year: 2019, month: 10, day: 16, type: "fast", name: "ጾመ ድህነት", greg: "Jun 23, 2027",
+        misbak: "ወበኀቤየሰ ፈድፉደ ክቡራን አእርክቲከ እግዚኦ፡፡ ወፈድፉደ ጸንዑ እምቀደምቶሙ፡፡ (መዝ 139:17-18)",
+        qidase: "ቅዳሴ ማርያም",
+        epistles: "ኤፌሶን 7፡14 | 1ኛ ጴጥሮስ 3፡10-15 | የሐዋርያት ሥራ 3፡1-12",
+        gospel: "ማቴዎስ 2፡19"
+      },
+      {
+        year: 2019, month: 12, day: 1, type: "fast", name: "ፍልሰታ", greg: "Aug 7, 2027",
+        misbak: "ወእነግር ስምዐከ በቅድመ ነገስት ወኢይትኀፈር፡፡ (መዝ 119:56-57)",
+        qidase: "ቅዳሴ ማርያም",
+        epistles: "1ኛ ጢሞቴዎስ 5፡1-11 | 1ኛ ዮሐንስ 5፡1-6 | የሐዋርያት ሥራ 5:26-34",
+        gospel: "ዮሐንስ 19፡28"
+      },
+      {
+        year: 2019, month: 12, day: 13, type: "holiday", name: "ደብረ ታቦር", greg: "Aug 19, 2027",
+        misbak: "ታቦር ወአርሞንኤም በስመ ዚአከ ይትፌሥሑ፡፡ ወይሴብሑ ለስምከ፡፡ (መዝ 89:12-13)",
+        qidase: "ቅዳሴ ማርያም",
+        epistles: "ዕብራውያን 11፡23-30 | 2ኛ ጴጥሮስ 1፡15 | የሐዋርያት ሥራ 7:44-51",
+        gospel: "ሉቃስ 9፡28-37"
+      }
+    ];
+
+    function getHoliday(year, month, day) {
+      return ETH_HOLIDAYS_2019.find(h => h.year === year && h.month === month && h.day === day) || null;
+    }
+
+    function buildHolidayReadingsHtml(h) {
+      return `
+        <div><strong class="text-rose-700 dark:text-rose-400">ምስባክ፡</strong> ${h.misbak}</div>
+        <div><strong class="text-rose-700 dark:text-rose-400">ቅዳሴ፡</strong> ${h.qidase}</div>
+        <div><strong class="text-rose-700 dark:text-rose-400">መልክታት፡</strong> ${h.epistles}</div>
+        <div><strong class="text-rose-700 dark:text-rose-400">ወንጌል፡</strong> ${h.gospel}</div>
+      `;
+    }
+
+    function switchCalendarTab(tab) {
+      const gridPanel = document.getElementById('cal-panel-grid');
+      const holPanel = document.getElementById('cal-panel-holidays');
+      const gridBtn = document.getElementById('cal-tab-grid');
+      const holBtn = document.getElementById('cal-tab-holidays');
+
+      if (tab === 'holidays') {
+        gridPanel.classList.add('hidden');
+        holPanel.classList.remove('hidden');
+        holBtn.className = "flex-1 py-2 rounded-xl bg-amber-700 text-white shadow-sm transition-all";
+        gridBtn.className = "flex-1 py-2 rounded-xl text-stone-600 dark:text-stone-300 transition-all";
+        renderHolidaysListTab();
+      } else {
+        holPanel.classList.add('hidden');
+        gridPanel.classList.remove('hidden');
+        gridBtn.className = "flex-1 py-2 rounded-xl bg-amber-700 text-white shadow-sm transition-all";
+        holBtn.className = "flex-1 py-2 rounded-xl text-stone-600 dark:text-stone-300 transition-all";
+      }
+    }
+
+    function renderHolidaysListTab() {
+      const listEl = document.getElementById('cal-panel-holidays');
+      listEl.innerHTML = ETH_HOLIDAYS_2019.map((h, idx) => {
+        const mName = ETH_MONTHS[h.month - 1];
+        const badgeClass = h.type === 'fast'
+          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+          : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300';
+        const label = h.type === 'fast' ? 'ጾም' : 'በዓል';
+        return `
+          <div class="rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700/70 overflow-hidden">
+            <button type="button" onclick="document.getElementById('hol-acc-${idx}').classList.toggle('hidden')" class="w-full p-3.5 flex items-center justify-between text-left gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-amber-800 dark:text-amber-400">${mName} ${h.day}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-200/80 dark:bg-stone-700 text-stone-700 dark:text-stone-200">${h.greg}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${badgeClass}">${label}</span>
+                </div>
+                <p class="text-sm font-bold text-stone-900 dark:text-stone-100 mt-1">${h.name}</p>
+              </div>
+              <span class="text-stone-400 font-bold text-xs shrink-0">ዝርዝር ▾</span>
+            </button>
+            <div id="hol-acc-${idx}" class="hidden px-3.5 pb-3.5 pt-2 border-t border-stone-200 dark:border-stone-700 text-xs space-y-2 text-stone-700 dark:text-stone-300 leading-relaxed">
+              ${buildHolidayReadingsHtml(h)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHolidayReadings() {
+      document.getElementById('modal-holiday-details').classList.toggle('hidden');
+    }
 
     function gregorianToEthiopian(date = new Date()) {
       const gy = date.getFullYear();
@@ -725,29 +974,54 @@
 
       const jdn = ethiopianToJdn(calViewYear, calViewMonth, calSelectedDay);
       const gregDate = jdnToGregorian(jdn);
-      const gregFormatted = gregDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      document.getElementById('modal-greg-date').textContent = gregFormatted;
+      const wd = ETH_WEEKDAYS[gregDate.getDay()];
+      document.getElementById('modal-eth-weekday').textContent = `${wd.am} (${wd.en})`;
+      document.getElementById('modal-greg-date').textContent = gregDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
       const saint = ETH_DAILY_COMMEMORATIONS[calSelectedDay] || "ቅዱሳን ጻድቃን ወሰማዕታት።";
       document.getElementById('modal-eth-saint').textContent = saint;
 
+      // Show holiday / fasting card if applicable
+      const holiday = getHoliday(calViewYear, calViewMonth, calSelectedDay);
+      const holBox = document.getElementById('modal-holiday-box');
+      if (holiday) {
+        holBox.classList.remove('hidden');
+        document.getElementById('modal-holiday-type').textContent = holiday.type === 'fast' ? 'የጾም ወቅት (Fasting Period)' : 'ዓቢይ በዓል (Major Holiday)';
+        document.getElementById('modal-holiday-name').textContent = holiday.name;
+        document.getElementById('modal-holiday-details').innerHTML = buildHolidayReadingsHtml(holiday);
+        document.getElementById('modal-holiday-details').classList.add('hidden');
+      } else {
+        holBox.classList.add('hidden');
+      }
+
+      // Build weekday-aligned grid
       const grid = document.getElementById('calendar-days-grid');
       grid.innerHTML = '';
+
+      const firstJdn = ethiopianToJdn(calViewYear, calViewMonth, 1);
+      const firstWeekday = jdnToGregorian(firstJdn).getDay(); // 0 = Sun
+      for (let pad = 0; pad < firstWeekday; pad++) {
+        grid.appendChild(document.createElement('div'));
+      }
 
       for (let d = 1; d <= totalDays; d++) {
         const isToday = (calViewYear === calTodayEth.year && calViewMonth === calTodayEth.month && d === calTodayEth.day);
         const isSelected = (d === calSelectedDay);
+        const dayHol = getHoliday(calViewYear, calViewMonth, d);
 
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.textContent = d;
+        const dot = dayHol
+          ? `<span class="block w-1.5 h-1.5 rounded-full mx-auto mt-0.5 ${dayHol.type === 'fast' ? 'bg-emerald-500' : 'bg-rose-500'}"></span>`
+          : '';
+        cell.innerHTML = `<span>${d}</span>${dot}`;
 
         if (isSelected) {
-          cell.className = "py-2.5 rounded-xl bg-amber-700 text-white font-bold border border-amber-800 shadow-sm scale-105 transition-all";
+          cell.className = "py-2 rounded-xl bg-amber-700 text-white font-bold border border-amber-800 shadow-sm scale-105 transition-all";
         } else if (isToday) {
-          cell.className = "py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 font-bold border border-amber-400 dark:border-amber-700 transition-all hover:scale-102";
+          cell.className = "py-2 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 font-bold border border-amber-400 dark:border-amber-700 transition-all hover:scale-102";
         } else {
-          cell.className = "py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-400 dark:hover:border-amber-600 transition-all";
+          cell.className = "py-2 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-amber-400 dark:hover:border-amber-600 transition-all";
         }
 
         cell.onclick = () => {
@@ -787,9 +1061,53 @@
       renderCalendarView();
     }
 
+    function checkHolidayAlerts() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem('dismissed-holiday-alert') === todayKey) return;
+
+      const todayJdn = ethiopianToJdn(calTodayEth.year, calTodayEth.month, calTodayEth.day);
+      let upcoming = null;
+      let minDiff = 999;
+
+      ETH_HOLIDAYS_2019.forEach(h => {
+        const diff = ethiopianToJdn(h.year, h.month, h.day) - todayJdn;
+        if (diff >= 0 && diff <= 7 && diff < minDiff) {
+          minDiff = diff;
+          upcoming = h;
+        }
+      });
+
+      if (!upcoming) return;
+
+      const banner = document.getElementById('holiday-alert-banner');
+      document.getElementById('alert-icon').textContent = upcoming.type === 'fast' ? '🕊️' : '✝️';
+      document.getElementById('alert-badge').textContent = minDiff === 0
+        ? (upcoming.type === 'fast' ? 'ዛሬ የጾም ቀን ነው' : 'ዛሬ ዓቢይ በዓል ነው')
+        : `በ${minDiff} ቀን ውስጥ`;
+      document.getElementById('alert-title').textContent = upcoming.name;
+      document.getElementById('alert-subtitle').textContent = `${ETH_MONTHS[upcoming.month - 1]} ${upcoming.day}, ${upcoming.year} (${upcoming.greg})`;
+
+      document.getElementById('alert-view-btn').onclick = () => {
+        calViewYear = upcoming.year;
+        calViewMonth = upcoming.month;
+        calSelectedDay = upcoming.day;
+        switchCalendarTab('grid');
+        renderCalendarView();
+        document.getElementById('calendar-modal').classList.remove('hidden');
+        banner.classList.add('hidden');
+      };
+
+      banner.classList.remove('hidden');
+    }
+
+    function dismissHolidayAlert() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      localStorage.setItem('dismissed-holiday-alert', todayKey);
+      document.getElementById('holiday-alert-banner').classList.add('hidden');
+    }
+
     function toggleCalendarModal() {
-      const modal = document.getElementById('calendar-modal');
-      modal.classList.toggle('hidden');
+      document.getElementById('calendar-modal').classList.toggle('hidden');
     }
 
     function toggleQrModal() {
@@ -826,7 +1144,7 @@
     function initSocialLinks() {
       const url = encodeURIComponent(window.location.href.split('#')[0]);
       const text = encodeURIComponent("የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ የዘወትር ጸሎት እና 66ቱ መጻሕፍት መተግበሪያ፡ ");
-      
+
       const tg = document.getElementById('share-telegram');
       const wa = document.getElementById('share-whatsapp');
       const fb = document.getElementById('share-facebook');
@@ -1204,13 +1522,9 @@
     }
 
     function parseAndDisplayBibleHtml(htmlText, book, chapterNum) {
-      // 1. Sanitize raw HTML text BEFORE parsing to prevent unclosed span corruption
       let sanitized = htmlText
-        // Fix unclosed or self-closing span tags like <span class="verse" id="1" />
         .replace(/<span([^>]*?)\/>/gi, '<span$1></span>')
-        // Strip out any leaked stray '/>' characters
         .replace(/\s*\/>\s*/g, ' ')
-        // Remove duplicated verse sequences if present in raw source
         .replace(/\[\s*1\s*\]/g, ' ');
 
       const parser = new DOMParser();
@@ -1220,27 +1534,21 @@
       let bodyHtml = '';
 
       if (textBody) {
-        // Remove extraneous header tags, audio links, images, horizontal rules
         textBody.querySelectorAll('h3, img, hr, a[href*="mp3"], audio').forEach(el => el.remove());
 
-        // Convert dropcaps into standard text nodes
         textBody.querySelectorAll('.dimver, .dropcap').forEach(dc => {
           dc.replaceWith(document.createTextNode(dc.textContent));
         });
 
-        // Safely format only the verse numbers
         let hasVerse1 = false;
         textBody.querySelectorAll('.verse').forEach(v => {
-          // Extract only the digits belonging to this verse marker
           const num = v.getAttribute('id') || v.textContent.trim().replace(/[^0-9]/g, '');
           if (num === '1') hasVerse1 = true;
 
-          // Replace the span content strictly with the isolated badge
           v.className = 'bible-verse-num';
           v.textContent = num ? `[${num}] ` : '';
         });
 
-        // Prepend verse 1 badge if it was omitted by the source file
         if (!hasVerse1) {
           const firstP = textBody.querySelector('p');
           const v1Badge = document.createElement('span');
@@ -1258,7 +1566,6 @@
         bodyHtml = "<p>ጽሑፉን ማሳየት አልተቻለም።</p>";
       }
 
-      // Dynamic WordProAudio CDN URL
       const bookNum = parseInt(book.id, 10);
       const audioUrl = `https://www.wordproaudio.net/bibles/app/audio/17/${bookNum}/${chapterNum}.mp3`;
 
@@ -1289,7 +1596,7 @@
           <button onclick="prevChapter()" ${chapterNum <= 1 ? 'disabled class="opacity-30 pointer-events-none py-2 px-4 rounded-xl bg-stone-200 dark:bg-stone-800 text-xs font-bold"' : 'class="py-2.5 px-4 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-xs font-bold active:scale-95 transition-all"'}>
             ← የቀደመው ምዕራፍ
           </button>
-          
+
           <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">ምዕራፍ ${chapterNum} / ${book.chapters}</span>
 
           <button onclick="nextChapter()" ${chapterNum >= book.chapters ? 'disabled class="opacity-30 pointer-events-none py-2 px-4 rounded-xl bg-stone-200 dark:bg-stone-800 text-xs font-bold"' : 'class="py-2.5 px-4 rounded-xl bg-amber-800 text-white text-xs font-bold active:scale-95 shadow-sm transition-all"'}>
@@ -1327,6 +1634,7 @@
 
     /* Initialize Application */
     initCalendarUI();
+    checkHolidayAlerts();
     initSocialLinks();
     switchTab('daily');
   </script>
